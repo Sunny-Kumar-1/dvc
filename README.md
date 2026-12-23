@@ -1,57 +1,52 @@
-# 📊 [Project Title] - DVC Pipeline
+# DVC Data & Model Versioning Demo
 
-An end-to-end Machine Learning project utilizing Data Version Control (DVC) to track datasets, models, and experimental pipelines. 
+Compact, hands-on **Data Version Control (DVC)** repository demonstrating how to generate datasets with Python/Pandas and version large data artifacts separately from Git history using a DVC remote store (`s3/`).
 
-## 🚀 Overview
-This repository demonstrates a fully version-controlled machine learning workflow. By integrating Git with DVC, it efficiently manages data processing, model training, and experiment tracking. The pipeline handles data transformations cleanly while keeping large dataset files and heavy model weights out of the standard Git history.
+## Overview
 
-## 🛠️ Tech Stack & Tools
-* **Core Language:** Python
-* **Data Manipulation:** NumPy, Pandas
-* **Machine Learning & AI:** PyTorch, LangChain
-* **Version Control:** Git, DVC
+Storing CSV datasets and model weights directly in Git bloats repository history. This project tracks only lightweight `.dvc` pointer files in Git while storing the actual hashed data blobs inside the DVC cache/remote directory.
 
-## 🧠 Model Training & Evaluation
-The repository tracks the progression of model development, spanning from core supervised or unsupervised learning tasks to fine-tuning and gradient descent optimizations. Model performance is continuously evaluated, with key experiment metrics like the **F1-score** logged and versioned alongside the code for complete reproducibility.
+## Workflow
 
-## 📂 Project Structure
+```mermaid
+flowchart LR
+    S[dvc.py<br/>Pandas DataFrame] --> C[data/sample.csv]
+    C -->|dvc add data| P[data.dvc<br/>Tracked in Git]
+    C -->|dvc push| R[s3/ Remote Store<br/>MD5 Hashed Blobs]
+    R -->|dvc pull| C
+```
+
+1. **Generate Data (`dvc.py`)** — Creates a `data/` directory and writes `data/sample.csv` using Pandas (`name`, `Age`, `city`).
+2. **Track with DVC (`data.dvc`)** — Stores dataset metadata & MD5 hash pointer in Git instead of the raw CSV.
+3. **Remote Storage (`s3/`)** — Keeps content-addressed data blobs (`s3/files/md5/...`) synced via DVC push/pull workflows.
+
+## Repository Structure
 
 ```text
-├── data/               # Versioned datasets (not pushed to Git)
-│   ├── raw/            # Immutable raw data
-│   └── processed/      # Cleaned data ready for training
-├── models/             # Compiled model weights (tracked by DVC)
-├── notebooks/          # Exploratory Data Analysis (EDA)
-├── src/                # Source code for the pipeline
-│   ├── prepare.py      # Data ingestion and manipulation
-│   ├── train.py        # Model training scripts
-│   └── evaluate.py     # Model evaluation and metrics generation
-├── dvc.yaml            # DVC pipeline stages
-├── metrics.json        # Output evaluation metrics
-├── params.yaml         # Configurable parameters for experiments
-└── README.md           # Project documentation
+dvc/
+├── dvc.py          # Generates data/sample.csv with Pandas
+├── data.dvc        # DVC pointer file tracked in Git
+├── .dvc/           # DVC configuration
+├── .dvcignore
+├── s3/             # Local S3-style DVC remote blob store
+├── LICENSE
+└── README.md
 ```
 
-## ⚙️ Setup and Installation
+## Tech Stack
 
-1. **Clone the repository:**
-```bash
-   git clone [https://github.com/Sunny-Kumar-1/dvc.git](https://github.com/Sunny-Kumar-1/dvc.git)
-   cd dvc
-   ```
+`Python` · `Pandas` · `DVC` · `Git` · `S3-style Remote`
 
-2. **Install dependencies:**
-```bash
-   pip install -r requirements.txt
-   ```
+## How to Run
 
-3. **Pull the version-controlled data and models:**
 ```bash
-   dvc pull
-   ```
-
-## 🔄 Running the DVC Pipeline
-To reproduce the entire machine learning pipeline (data preparation, training, and evaluation) from scratch, run:
-```bash
-dvc repro
+git clone https://github.com/Sunny-Kumar-1/dvc.git
+cd dvc
+pip install dvc pandas
+python dvc.py
+dvc status
+dvc pull   # Fetch tracked artifacts from configured remote
 ```
+
+---
+<sub>Built by [Sunny Kumar](https://github.com/Sunny-Kumar-1) · Portfolio: [sunny-kumar-1.github.io](https://sunny-kumar-1.github.io)</sub>
